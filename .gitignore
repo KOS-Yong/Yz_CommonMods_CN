@@ -1,0 +1,13 @@
+# 构建产物
+**/bin/
+**/obj/
+
+# IDE / 编辑器
+.vs/
+.vscode/
+*.user
+*.suo
+
+# 打包产物与临时文件
+*.zip
+dist/
