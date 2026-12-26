@@ -14,7 +14,7 @@ namespace CommonMods_CN
     /// </summary>
     public static class Core
     {
-        public const string Version = "0.0.1";
+        public const string Version = "0.0.2";
         public const string DeployPrefix = "CommonMods_CN-";
 
         public const string SecEnable = "01 总开关";
@@ -27,7 +27,7 @@ namespace CommonMods_CN
         public const string KeyVerbose = "VerboseLog";
 
         const string DefaultConfigText =
-@"## 我的常用模组汉化补全（CommonMods_CN）v0.0.1
+@"## 我的常用模组汉化补全（CommonMods_CN）v0.0.2
 ## 本文件由 CommonMods_CN 生成，改完需要重启游戏生效。
 ## 由 AI 生成，人工核验。
 

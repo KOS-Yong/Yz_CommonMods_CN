@@ -5,13 +5,12 @@
     <AssemblyName>CommonMods_CN</AssemblyName>
     <RootNamespace>CommonMods_CN</RootNamespace>
     <LangVersion>latest</LangVersion>
-    <Version>0.0.1</Version>
-    <AssemblyVersion>0.0.1.0</AssemblyVersion>
-    <FileVersion>0.0.1.0</FileVersion>
-    <!-- 路径默认按 Steam 常规安装位置推算；自己的环境不同请用 -p:GameDir="…" 覆盖 -->
-    <GameDir Condition="'$(GameDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Lethal Company</GameDir>
-    <BepInExCore Condition="'$(BepInExCore)'==''">$(GameDir)\BepInEx\core</BepInExCore>
-    <UnityManaged Condition="'$(UnityManaged)'==''">$(GameDir)\Lethal Company_Data\Managed</UnityManaged>
+    <Version>0.0.2</Version>
+    <AssemblyVersion>0.0.2.0</AssemblyVersion>
+    <FileVersion>0.0.2.0</FileVersion>
+    <GameDir Condition="'$(GameDir)'=='">C:\Program Files (x86)\Steam\steamapps\common\Lethal Company</GameDir>
+    <BepInExCore Condition="'$(BepInExCore)'=='">$(GameDir)\BepInEx\core</BepInExCore>
+    <UnityManaged Condition="'$(UnityManaged)'=='">$(GameDir)\Lethal Company_Data\Managed</UnityManaged>
   </PropertyGroup>
 
   <ItemGroup>
