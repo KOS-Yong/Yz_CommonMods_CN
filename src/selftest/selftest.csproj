@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\CommonMods_CN\Core.cs" Link="Core.cs" />
+    <Compile Include="..\CommonMods_CN.Plugin\Core.cs" Link="Core.cs" />
   </ItemGroup>
 
 </Project>

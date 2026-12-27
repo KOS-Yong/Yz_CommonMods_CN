@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0
+
+配置页补全并接管右侧说明框。
+
+- 规则目录按类型合并为单文件：`config.cfg`、`hud.cfg`、`monitor.cfg`、`suits.cfg`，文件名不再带包名前缀。
+- 新增 LethalConfig 右侧「配置项说明」框的汉化：逐行翻译标题、说明与默认值，标题跟随「条目名」开关、说明跟随「说明文字」开关。
+- 新增左侧模组列表名称接管，按译名表显示中文。
+- 补全以下模组的配置页文本：保留物品槽核心 / 保留对讲机槽 / 增强旁观 / 理发师修复 / 引导出口 / 皮行者兼容 / 锁门阻挡敌人 / 双层飞船。
+- 补全鬼灭之刃服装（DemonSlayerSuits / DemonSlayerHashiraSuits）：29 件服装名与配置页 3 个条目。
+- 修正配置页条目名与说明框此前对下拉框、输入框等子类不生效的问题（改在子类重写的 GetDescription / UpdateAppearance 上接管，说明框按行拆标签翻译）。
+- 补全 ModelReplacementAPI 的模组名、Debug Settings 分区、Generate Viewmodels 条目与说明。
+- 补全 V81 终端光标守卫的模组名、条目名与说明。
+- 配置页规则增至 5369 条，合计 5515 条（部署 5434 条）。
+
 ## 0.0.2
 
 修复用整合包管理器（r2modman / Gale）安装时本包规则不生效的问题。

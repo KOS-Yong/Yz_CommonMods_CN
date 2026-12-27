@@ -1,6 +1,6 @@
 {
   "name": "Yz_CommonMods_CN",
-  "version_number": "0.0.2",
+  "version_number": "0.1.0",
   "website_url": "https://github.com/KOS-Yong/Yz_CommonMods_CN",
   "description": "我的常用模组汉化补全：补全常用模组与 LC_Chinese_Project（V81 TEST CHN）本体未覆盖的中文文本。由 AI 生成，人工核验。交流群：1135347402。",
   "dependencies": [

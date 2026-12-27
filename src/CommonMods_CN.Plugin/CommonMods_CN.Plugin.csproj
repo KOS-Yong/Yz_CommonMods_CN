@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    单插件工程：一个 DLL 完成配置注册、规则部署、运行时补译与热生效。
+    规则文件不打进 DLL，随包放在同一目录的 rules\ 下。
+  -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>CommonMods_CN</AssemblyName>
@@ -8,14 +12,9 @@
     <Version>0.0.2</Version>
     <AssemblyVersion>0.0.2.0</AssemblyVersion>
     <FileVersion>0.0.2.0</FileVersion>
-    <GameDir Condition="'$(GameDir)'=='">C:\Program Files (x86)\Steam\steamapps\common\Lethal Company</GameDir>
-    <BepInExCore Condition="'$(BepInExCore)'=='">$(GameDir)\BepInEx\core</BepInExCore>
-    <UnityManaged Condition="'$(UnityManaged)'=='">$(GameDir)\Lethal Company_Data\Managed</UnityManaged>
+    <BepInExCore>D:\Mods\R2\LethalCompany\profiles\V81_Yz_Wesleys_Moons\BepInEx\core</BepInExCore>
+    <UnityManaged>D:\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</UnityManaged>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Include="..\CommonMods_CN\Core.cs" Link="Core.cs" />
-  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="BepInEx">
@@ -28,6 +27,18 @@
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(UnityManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCore)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(UnityManaged)\Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(UnityManaged)\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
