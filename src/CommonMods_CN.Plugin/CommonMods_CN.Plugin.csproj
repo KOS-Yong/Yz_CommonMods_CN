@@ -5,16 +5,46 @@
     规则文件不打进 DLL，随包放在同一目录的 rules\ 下。
   -->
   <PropertyGroup>
+    <!-- 版本号唯一来源：包根 manifest.json，构建时读取，日志、BepInEx 列表、程序集版本全部跟它走 -->
+    <!-- 包源布局：<包源>\CommonMods_CN\manifest.json；仓库布局：<仓库根>\manifest.json，两种都认 -->
+    <ManifestPath Condition="Exists('$(MSBuildProjectDirectory)\..\..\CommonMods_CN\manifest.json')">$(MSBuildProjectDirectory)\..\..\CommonMods_CN\manifest.json</ManifestPath>
+    <ManifestPath Condition="'$(ManifestPath)' == ''">$(MSBuildProjectDirectory)\..\..\manifest.json</ManifestPath>
+    <PkgVersion Condition="Exists('$(ManifestPath)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ManifestPath)')), '"version_number"\s*:\s*"([0-9A-Za-z.\-]+)"').Groups[1].Value)</PkgVersion>
+    <PkgVersion Condition="'$(PkgVersion)' == ''">0.0.0</PkgVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>CommonMods_CN</AssemblyName>
     <RootNamespace>CommonMods_CN</RootNamespace>
     <LangVersion>latest</LangVersion>
-    <Version>0.0.2</Version>
-    <AssemblyVersion>0.0.2.0</AssemblyVersion>
-    <FileVersion>0.0.2.0</FileVersion>
+    <Version>$(PkgVersion)</Version>
+    <AssemblyVersion>$(PkgVersion).0</AssemblyVersion>
+    <FileVersion>$(PkgVersion).0</FileVersion>
     <BepInExCore>D:\Mods\R2\LethalCompany\profiles\V81_Yz_Wesleys_Moons\BepInEx\core</BepInExCore>
     <UnityManaged>D:\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</UnityManaged>
   </PropertyGroup>
+
+  <!-- 把版本写成一个编译期常量，供 [BepInPlugin] 与日志共用，避免再手工同步第二个数字 -->
+  <Target Name="GenerateVersionInfo" BeforeTargets="BeforeCompile">
+    <PropertyGroup>
+      <_VerFile>$(IntermediateOutputPath)VersionInfo.g.cs</_VerFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_VLine Include="// &lt;auto-generated&gt; 由 csproj 从 CommonMods_CN\manifest.json 读取 version_number 生成，勿手改" />
+      <_VLine Include="namespace CommonMods_CN" />
+      <_VLine Include="{" />
+      <_VLine Include="    internal static class VersionInfo" />
+      <_VLine Include="    {" />
+      <_VLine Include="        internal const string Declared = &quot;$(PkgVersion)&quot;%3B" />
+      <_VLine Include="    }" />
+      <_VLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_VerFile)" Lines="@(_VLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_VerFile)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <Reference Include="BepInEx">

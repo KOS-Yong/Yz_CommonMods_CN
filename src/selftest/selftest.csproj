@@ -10,8 +10,36 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <!-- 与插件工程保持同一套版本来源：直接编译 Core.cs，所以也要有 VersionInfo -->
+  <PropertyGroup>
+    <ManifestPath Condition="Exists('$(MSBuildProjectDirectory)\..\..\CommonMods_CN\manifest.json')">$(MSBuildProjectDirectory)\..\..\CommonMods_CN\manifest.json</ManifestPath>
+    <ManifestPath Condition="'$(ManifestPath)' == ''">$(MSBuildProjectDirectory)\..\..\manifest.json</ManifestPath>
+    <PkgVersion Condition="Exists('$(ManifestPath)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ManifestPath)')), '"version_number"\s*:\s*"([0-9A-Za-z.\-]+)"').Groups[1].Value)</PkgVersion>
+    <PkgVersion Condition="'$(PkgVersion)' == ''">0.0.0</PkgVersion>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Include="..\CommonMods_CN.Plugin\Core.cs" Link="Core.cs" />
   </ItemGroup>
+
+  <Target Name="GenerateVersionInfo" BeforeTargets="BeforeCompile">
+    <PropertyGroup>
+      <_VerFile>$(IntermediateOutputPath)VersionInfo.g.cs</_VerFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_VLine Include="// &lt;auto-generated&gt; 由 selftest.csproj 从 manifest.json 读取 version_number 生成，勿手改" />
+      <_VLine Include="namespace CommonMods_CN" />
+      <_VLine Include="{" />
+      <_VLine Include="    internal static class VersionInfo" />
+      <_VLine Include="    {" />
+      <_VLine Include="        internal const string Declared = &quot;$(PkgVersion)&quot;%3B" />
+      <_VLine Include="    }" />
+      <_VLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_VerFile)" Lines="@(_VLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_VerFile)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

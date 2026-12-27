@@ -9,9 +9,9 @@ namespace CommonMods_CN
     /// 纯插件形态：本 DLL 自己完成配置注册、规则部署、运行时补译与热生效，不依赖 BepInEx 预加载补丁。
     /// 目录约定（安装后）：
     ///   BepInEx\plugins\LC_Yongzi-Yz_CommonMods_CN\CommonMods_CN.dll
-    ///   BepInEx\plugins\LC_Yongzi-Yz_CommonMods_CN\rules\config.cfg / hud.cfg / monitor.cfg / suits.cfg
+    ///   BepInEx\plugins\LC_Yongzi-Yz_CommonMods_CN\rules\config.cfg / config-info.cfg / hud.cfg / monitor.cfg / suits.cfg
     /// </summary>
-    [BepInPlugin(Guid, "Yz_我的常用模组汉化补全", Core.Version)]
+    [BepInPlugin(Guid, "Yz_我的常用模组汉化补全", VersionInfo.Declared)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "CommonMods_CN";

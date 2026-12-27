@@ -38,8 +38,8 @@
 
 安装后请**启动一次游戏**：本包插件会在启动时把自己那份规则部署到
 `BepInEx/config/V81TestChn/custom-translations/CommonMods_CN/`，并生成自己的配置文件
-`BepInEx/config/CommonMods_CN.cfg`。规则文件按类型命名（`config.cfg`、`hud.cfg`），不带模组前缀，
-靠 `CommonMods_CN` 这个子目录区分归属，与 LC 汉化项目自带规则互不覆盖。
+`BepInEx/config/CommonMods_CN.cfg`。规则文件按类型命名（`config.cfg`、`config-info.cfg`、`hud.cfg`），
+不带模组前缀，靠 `CommonMods_CN` 这个子目录区分归属，与 LC 汉化项目自带规则互不覆盖。
 
 ## 工作原理
 
@@ -48,7 +48,7 @@
 | 组成 | 位置 | 作用 |
 | --- | --- | --- |
 | 插件本体 | `BepInEx/plugins/LC_Yongzi-Yz_CommonMods_CN/CommonMods_CN.dll` | 注册配置项；启动时按勾选把规则部署进中文包读取的目录，并校正其上限；勾选改动即时重铺并通知中文包重读 |
-| 规则库 | `BepInEx/plugins/LC_Yongzi-Yz_CommonMods_CN/rules/` | 按类型各一个文件：`config.cfg`、`hud.cfg` 部署给中文包；`monitor.cfg`、`suits.cfg` 由插件自己读取 |
+| 规则库 | `BepInEx/plugins/LC_Yongzi-Yz_CommonMods_CN/rules/` | 按类型命名：`config.cfg` + `config-info.cfg`（配置页，拆两份避开单文件上限）、`hud.cfg` 部署给中文包；`monitor.cfg`、`suits.cfg` 由插件自己读取 |
 | 运行时补译 | 同 DLL 内的 TMP 文本补丁 | 监视器墙的指标文本会被中文包的全局钩子整类跳过，这里在文本赋值之后再补一次 |
 | 服装名替换 | 同 DLL 内的 TMP 文本补丁 | MoreSuits 一类模组直接用贴图文件名当服装名，这里在显示层换成中文（衣柜提示、终端 Suits 列表） |
 
@@ -77,13 +77,16 @@
 
 卡顿主要来自条数最多的配置页，只想留游戏内提示时可把配置页那项取消勾选。
 
-### 3. 按汉化条数自动调整正则上限（`AutoRaiseLimits`，默认 `true`）
+### 3. 按汉化条数自动调整框架上限（`AutoRaiseLimits`，默认 `true`）
 
 LC 汉化项目对自定义规则有数量上限（`MaxRegexRules`、`MaxIgnoreCaseRules`、`MaxExactRules`、`MaxLoadedFiles`），
 超出部分会被静默丢弃，表现为"有些文本没变成中文"。
+另有一条**单文件大小上限** `MaxConfigFileBytes`（默认 262144 字节）：某个规则文件超过它，会被**整份跳过**，
+那个文件里的规则一条都不会生效——这与条数超限一样，都表现为"改了没用"。
 
-开启本项后，启动时按目录里**实际规则条数**重新计算这些上限：只在不够时上调（多留 64～256 条余量），
-永远不会调低，也不会覆盖你手工调过的大值。实际上调情况会写进 `BepInEx/LogOutput.log`。
+开启本项后，启动时按目录里**实际规则条数与最大文件字节数**重新计算这些上限：只在不够时上调
+（条数多留 64～256 条余量，文件大小多留 128 KB），永远不会调低，也不会覆盖你手工调过的大值。
+实际上调情况会写进 `BepInEx/LogOutput.log`。
 
 ### 4. `VerboseLog`（默认 `false`）
 
@@ -93,13 +96,18 @@ LC 汉化项目对自定义规则有数量上限（`MaxRegexRules`、`MaxIgnoreC
 
 | 文件 | 内容 |
 | --- | --- |
-| `config.cfg` | 配置页：模组显示名、分区标题、条目名、说明与按钮、下拉值、枚举（共 5369 条） |
+| `config.cfg` | 配置页的配置项名称（LethalConfig 每行左侧名称）（共 3812 条） |
+| `config-info.cfg` | 配置页的说明文字、模组显示名、分区标题、按钮与句子、下拉值、枚举，以及后补的补充条目（共 1557 条） |
 | `hud.cfg` | 飞船监控墙兜底正则、加入提示、航线弹窗、交互提示、表情名、HUD 帮助文本（共 65 条） |
 | `monitor.cfg` | 监视器墙标题与数值，由插件在文本赋值后替换，不部署进翻译规则目录（共 32 条） |
 | `suits.cfg` | 自定义服装名（MoreSuits 一类模组取贴图文件名当名字），由插件在显示层替换（共 49 条） |
 
-合计 **5515 条**，其中 `config.cfg` + `hud.cfg` 共 5434 条部署进 `custom-translations/CommonMods_CN/`，
-`monitor.cfg` 32 条与 `suits.cfg` 20 条由插件自己读取。
+配置页为什么要拆两份：它的内容量已超过汉化框架的单文件上限（`MaxConfigFileBytes` 262144 字节），
+超了会被整份跳过。拆分后 `config.cfg` 195 KB、`config-info.cfg` 112 KB，都留有余量，
+两份同属"模组配置页"这一个开关，一起部署、一起撤销。
+
+合计 **5515 条**，其中 `config.cfg` + `config-info.cfg` + `hud.cfg` 共 5434 条部署进
+`custom-translations/CommonMods_CN/`，`monitor.cfg` 32 条与 `suits.cfg` 49 条由插件自己读取。
 
 终端星球目录（MOONS）与星球 INFO 页不在本包范围内：星球名、括注格式与界面口径一律沿用
 LC_Chinese_Project 自带的汉化，本包不重命名、不改格式、不与它抢译名。

@@ -13,13 +13,24 @@ namespace CommonMods_CN
     /// </summary>
     public static class Core
     {
-        public const string Version = "0.0.2";
+        /// <summary>
+        /// 版本号：由 csproj 在构建时从 CommonMods_CN\manifest.json 读出并注入（VersionInfo.Declared），
+        /// 不在这里硬编码，避免跟发布包对不上；只保留这一个转发入口。
+        /// </summary>
+        public static string Version
+        {
+            get { return VersionInfo.Declared; }
+        }
 
         /// <summary>规则部署到的子目录名（在各翻译目录下创建），文件名不带模组前缀，靠目录区分归属。</summary>
         public const string DeployDirName = "CommonMods_CN";
 
-        /// <summary>部署型规则文件：按类型各一个，直接放在 rules 根下。</summary>
-        public static readonly string[] DeployFiles = { "config.cfg", "hud.cfg" };
+        /// <summary>
+        /// 部署型规则文件：按类型放在 rules 根下，直接铺到各翻译目录。
+        /// 配置页因单份超过框架的单文件上限（MaxConfigFileBytes）被整份跳过，拆成两份：
+        /// config.cfg（配置项名称）+ config-info.cfg（说明、模组名、分区、下拉值等）。
+        /// </summary>
+        public static readonly string[] DeployFiles = { "config.cfg", "config-info.cfg", "hud.cfg" };
 
         /// <summary>插件自己读取、不部署的规则文件。</summary>
         public const string MonitorFile = "monitor.cfg";
@@ -53,7 +64,7 @@ namespace CommonMods_CN
         {
             if (s == null) s = new Selection();
             string n = (fileName ?? "").ToLowerInvariant();
-            if (n == "config.cfg") return s.ConfigPage;   // 模组配置页：模组名、分区、条目名、说明、选项值/枚举
+            if (n == "config.cfg" || n == "config-info.cfg") return s.ConfigPage;   // 模组配置页：模组名、分区、条目名、说明、选项值/枚举
             if (n == "hud.cfg") return s.GameInterface;   // 游戏界面：监控墙兜底、加入提示、交互提示、HUD 帮助
             return true;
         }
@@ -318,6 +329,8 @@ namespace CommonMods_CN
             public int Regex;
             public int Style;
             public int Files;
+            /// <summary>目录内单个规则文件的最大字节数（框架按文件大小判定是否整份跳过）。</summary>
+            public int MaxFileBytes;
             public int Total { get { return Exact + IgnoreCase + Regex + Style; } }
 
             public void Add(RuleCounts o)
@@ -325,6 +338,7 @@ namespace CommonMods_CN
                 if (o == null) return;
                 Exact += o.Exact; IgnoreCase += o.IgnoreCase; Regex += o.Regex;
                 Style += o.Style; Files += o.Files;
+                if (o.MaxFileBytes > MaxFileBytes) MaxFileBytes = o.MaxFileBytes;
             }
         }
 
@@ -339,6 +353,12 @@ namespace CommonMods_CN
                     !Path.GetFileName(file).StartsWith(filterPrefix, StringComparison.OrdinalIgnoreCase))
                     continue;
                 c.Files++;
+                try
+                {
+                    int len = (int)new FileInfo(file).Length;
+                    if (len > c.MaxFileBytes) c.MaxFileBytes = len;
+                }
+                catch { }
                 foreach (var line in SafeReadLines(file))
                 {
                     string t = line.Trim();
@@ -373,7 +393,7 @@ namespace CommonMods_CN
             var lines = File.ReadAllLines(lcCfg);
             bool changed = false;
             var report = new List<string>();
-            var rx = new Regex(@"^(\s*)(MaxExactRules|MaxIgnoreCaseRules|MaxRegexRules|MaxLoadedFiles)(\s*=\s*)(\d+)(\s*)$",
+            var rx = new Regex(@"^(\s*)(MaxExactRules|MaxIgnoreCaseRules|MaxRegexRules|MaxLoadedFiles|MaxConfigFileBytes)(\s*=\s*)(\d+)(\s*)$",
                                RegexOptions.CultureInvariant);
 
             for (int i = 0; i < lines.Length; i++)
@@ -388,6 +408,7 @@ namespace CommonMods_CN
                     case "MaxExactRules": need = all.Exact; margin = 256; break;
                     case "MaxIgnoreCaseRules": need = all.IgnoreCase; margin = 256; break;
                     case "MaxRegexRules": need = all.Regex; margin = 64; break;
+                    case "MaxConfigFileBytes": need = all.MaxFileBytes; margin = 131072; break;
                     default: need = all.Files; margin = 8; break;
                 }
                 if (need <= cur) { report.Add(string.Format("{0} 保持 {1}（需要 {2}）", key, cur, need)); continue; }
